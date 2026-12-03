@@ -1,4 +1,5 @@
 import PflowLean.Core.Finite
+import PflowLean.Core.Token
 
 /-!
 # Core: certificate lemmas
@@ -19,7 +20,8 @@ side condition is a closed `decide`.
   test, some reachable marking does (`FinNet.exists_reach_of_witnessB`): a
   concrete counterexample, checked by `decide`.  Witnesses are data
   (`FinNet.Run`, `FinNet.Witness`, subtypes), not `∃`: the trace and the
-  marking can be read back out of the proof term.
+  marking can be read back out of the proof term, and the marking as
+  Σ-typed black tokens (`FinNet.Run.tokens`, `Core/Token.lean`).
 -/
 
 namespace Pflow
@@ -177,6 +179,15 @@ theorem not_enabled_of_deadlockedB {m : X.N.Marking} (h : X.deadlockedB m = true
     exact fun p _ => he p
   rw [hall] at h1
   cases h1
+
+/-- The marking a run reaches, as black tokens: the token-level (Σ) view of
+the witness, whose counts are the marking (`Run.count_tokens`). -/
+def Run.tokens {X : FinNet Λ} (r : X.Run) : X.N.TMarking X.N.black :=
+  X.N.blackTokens X.Ps r.marking
+
+theorem Run.count_tokens {X : FinNet Λ} [DecidableEq X.N.P] (r : X.Run) (hnd : X.Ps.Nodup) :
+    X.N.count r.tokens = r.marking :=
+  X.N.count_blackTokens_eq X.Ps hnd X.hPs r.marking
 
 /-- A reachable deadlock, as data: the trace, the dead marking, and the proof
 that no transition is enabled there. -/

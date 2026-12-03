@@ -6,7 +6,7 @@ pinned in `lean-toolchain`). Extracted from the Lean project that ships with
 
 | Import | What it is | Size |
 |---|---|---|
-| `PflowLean.Core` | **the small stable surface**: the labelled net `LNet`, incidence columns and P-invariants (`IsInvariant`, `y·C = 0`), `invariant_lift` (gluing), `LNet.wsum_reach` (an invariant is conserved on every reachable marking), and decidable finite reachability (`explore`, `closedB`, `FinNet.reach_iff`, `FinNet.forall_reach`, 1-safety, deadlock-freedom, home states, liveness), and certificate lemmas with witnesses as data (`Core/Certify.lean`) | ~1.3k lines, builds in seconds |
+| `PflowLean.Core` | **the small stable surface**: the labelled net `LNet`, incidence columns and P-invariants (`IsInvariant`, `y·C = 0`), `invariant_lift` (gluing), `LNet.wsum_reach` (an invariant is conserved on every reachable marking), and Σ-typed tokens with the counting marking as a derived view (`Core/Token.lean`), decidable finite reachability (`explore`, `closedB`, `FinNet.reach_iff`, `FinNet.forall_reach`, 1-safety, deadlock-freedom, home states, liveness), and certificate lemmas with witnesses as data (`Core/Certify.lean`) | ~1.3k lines, builds in seconds |
 | `PflowLean.Tense` | the theory built on Core: trace equivalence, bisimilarity, isomorphism, the tropical/QTT zipper, composition, nesting, codegen correctness, canonical forms (the book's Chapter 24) | ~9k lines |
 | `PflowLeanTests` | examples as tests: pflow.xyz models exported to Lean by `tools/pflow2lean.py`, plus the theorems the kernel re-checks. Not part of the library | `lake test` |
 
@@ -31,6 +31,45 @@ lake test             # builds PflowLeanTests (the examples) as the test driver
 lake build PflowLean.Core   # Core alone
 grep -rn sorry PflowLean/   # expect: no output
 ```
+
+## API choice: tokens are Σ types; the counting marking is a view
+
+Anything declared as a token is a Σ type: the place it sits in, paired with its
+data and the evidence that the data meets the place's schema or guard
+(`Core/Token.lean`):
+
+```lean
+structure LNet.Colour (N : LNet Λ) where
+  D  : N.P → Type                  -- what a token at p carries
+  Ok : (p : N.P) → D p → Prop      -- the schema/guard it must satisfy
+abbrev LNet.Token (N) (C : N.Colour) := Σ p : N.P, { d : C.D p // C.Ok p d }
+abbrev LNet.TMarking (N) (C) := List (N.Token C)   -- read up to List.Perm
+```
+
+A token is never a bare `Nat` with its proofs kept somewhere else. Plain black
+tokens are the degenerate case: `LNet.black` has data `Unit` and schema
+`True`, so a black token is just its place.
+
+The counting marking `LNet.Marking = N.P → Nat`, which the rest of Core and
+Tense use, is **derived**. `LNet.count` forgets the data and the evidence:
+
+| Lemma | Says |
+|---|---|
+| `LNet.Binding` | a token-level firing as **data**: the tokens consumed, the rest, and the tokens produced (`pre t` / `post t` per place) |
+| `Binding.count_result` | counting commutes with firing: `count b.result = fire t (count ts)` |
+| `LNet.count_treach` | every token-level run is a counting run |
+| `LNet.wsum_treach` | **a P-invariant (`y·C = 0`) is conserved on every token-level run, whatever the tokens carry** |
+| `LNet.black_perm_iff` | two black markings are the same multiset exactly when their counts agree |
+| `LNet.blackBinding`, `LNet.black_lift` | every counting step lifts to a black token step, and the lift returns its binding |
+| `FinNet.Run.tokens` | a witness's marking as black tokens, whose counts are the marking |
+
+The invariant and finite-reachability proofs therefore stay on counts, where
+`decide` is cheap, and they apply unchanged to token runs. A data-carrying net
+supplies a `Colour` (per-place data types and schemas). What a transition
+computes over the consumed data is still open: a `Binding` records which
+tokens were consumed and produced, but nothing yet says how the produced data
+is computed. Guards and data places therefore fit this layer without changing
+it, but they are not modelled yet. `pflow_lean` refuses them.
 
 ## API choice: witnesses are data, properties are `Prop`
 

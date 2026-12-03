@@ -78,4 +78,25 @@ does *not* do so is refused by `decide`, so only the real witness checks). -/
 example : X.witnessB [.enterA, .enterB] (fun m => decide (m .critA + m .critB = 2)) = false := by
   decide
 
+/-- The witness's marking as Σ-typed black tokens; its counts are the marking. -/
+example : net.count w0.tokens = w0.marking :=
+  @FinNet.Run.count_tokens _ X (inferInstanceAs (DecidableEq P)) w0.toRun (by decide : Ps.Nodup)
+example : net.count w0.tokens .critA = 1 := by decide
+
+/-- Data-carrying tokens fit the same layer: a token at `critA` carrying a
+ticket number under 10 is a Σ value, data with its evidence. -/
+abbrev tickets : net.Colour := ⟨fun _ => Nat, fun p d => p = .critA → d < 10⟩
+def tok : net.Token tickets := ⟨.critA, ⟨(7 : Nat), fun _ => by decide⟩⟩
+example : net.count [tok, tok] .critA = 2 := by decide
+
+/-- P-invariants hold on every token-level run, whatever the tokens carry. -/
+example (ts₀ ts : net.TMarking tickets) (h : RReach net.TStep ts₀ ts) :
+    net.wsum Ps y1 (net.count ts) = net.wsum Ps y1 (net.count ts₀) :=
+  net.wsum_treach Ps y1 Ts hTs y1_invariant h
+
+/-- Every counting step lifts to a black token step (the binding is data). -/
+example (ts : net.TMarking net.black) (a : T) (m' : net.Marking)
+    (h : net.MStep (net.count ts) a m') : ∃ ts', net.TStep ts a ts' ∧ net.count ts' = m' :=
+  net.black_lift Ps (by decide) hPs h
+
 end CertifyTest
