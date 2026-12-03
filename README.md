@@ -51,6 +51,11 @@ and are not witnesses a caller extracts.
 
 ## Certificate lemmas (`Core/Certify.lean`)
 
+pflow.xyz's `pflow_lean` MCP tool writes a file per net that imports only
+`PflowLean.Core` and uses these lemmas; every side condition is a closed
+`decide +kernel`. `PflowLeanTests/Certify.lean` holds one of each shape.
+
+
 | Lemma | Turns | into |
 |---|---|---|
 | `isInvariant_of_invB` | a `decide`-checked Bool `y·C = 0` | `IsInvariant` |
