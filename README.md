@@ -71,6 +71,11 @@ tokens were consumed and produced, but nothing yet says how the produced data
 is computed. Guards and data places therefore fit this layer without changing
 it, but they are not modelled yet. `pflow_lean` refuses them.
 
+Prior work: colour erasure as a sound abstraction of coloured runs is
+mechanized in [libpetri](https://github.com/debe/libpetri)'s Lean development
+(`proposition_one`, Apache-2.0, Mathlib-based). `count_treach` is the same
+shape. See [PRIOR-WORK.md](PRIOR-WORK.md#mechanized-prior-work-libpetri-coloured-time-petri-nets-lean-4).
+
 ## API choice: witnesses are data, properties are `Prop`
 
 A proof that *hands back something* returns it as data (`Type`): a firing

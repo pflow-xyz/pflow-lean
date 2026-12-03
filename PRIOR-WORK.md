@@ -30,6 +30,7 @@ where I could not confirm a stable one.
 | 6b | Nesting | Object nets and their decidability **KNOWN**; nested bisimulation as a congruence at bounded depth **POSSIBLY NOVEL** (candidate c) | Valk 1998 ✔, Lomazova–Schnoebelen 1999 ✔, Köhler-Bußmeier 2014 ✔, Bashkin–Lomazova–Jančar ✔, Genovese et al. ✔, Leifer–Milner / Milner bigraphs ✔ |
 | 7 | Codegen correctness | **PARTIAL** | CompCert ◦, Pnueli et al. 1998 ◦, VeriSolid ✔, Petri-net-to-Solidity leads ✔ |
 | 8 | Canonical identity | **PARTIAL** | McKay–Piperno ✔, Babai ◦, W3C RDFC-1.0 ✔, Hogan 2017 ✔ |
+| Core | Σ-typed tokens, colour erasure to counts (`Core/Token.lean`) | **KNOWN, mechanized** (2026-12-03) | libpetri's Lean development ✔: `proposition_one`, α(R(N)) ⊆ R(N̂) |
 
 **Candidate-novel points** (details in [the section below](#the-three-candidate-novel-points)):
 
@@ -646,6 +647,48 @@ steps, value semantics; see Layer 6b). `NBisim` is flattened bisimilarity, so
 the claim is "flattened bisimilarity is preserved by replacing token nets with
 bisimilar ones", not a token-wise recursive equality.
 
+## Mechanized prior work: libpetri (Coloured Time Petri Nets, Lean 4)
+
+Added 2026-12-03 at Matt's request. ✔: I opened the repository and read its
+`lean/README.md`, `lean/lakefile.toml`, `Libpetri/Basic.lean` and the
+statements cited below.
+
+- **Source.** [debe/libpetri](https://github.com/debe/libpetri), forked as
+  [pflow-xyz/libpetri](https://github.com/pflow-xyz/libpetri). Both were at
+  `e22afe0` when read. It is a Coloured Time Petri Net engine (Java, TypeScript,
+  Rust) with a Lean 4 development in `lean/`: 688 `.lean` files, about 273k
+  lines including the spec ledger.
+- **Licence.** Apache-2.0, "Copyright 2025 libpetri contributors". Neither the
+  fork nor upstream has a `NOTICE` file. Reuse is fine, but any file that copies
+  or adapts its Lean must keep the Apache-2.0 licence text and that copyright
+  line, and must say what was changed (Apache-2.0 §4). Those files stay
+  Apache-2.0 inside this MIT repository. Recording the relationship in this
+  file, without copying any code, needs only the citation.
+- **No Mathlib for us.** libpetri now requires Mathlib (`rev = "v4.32.2"`, on
+  Lean 4.32.2; we use core Lean 4.33.0 only). 32 files import Mathlib directly,
+  `Soundness.lean` among them (`Mathlib.Logic.Relation`). Only `Basic.lean` has
+  no imports. Reuse therefore means re-proving its statements and proof ideas in
+  core Lean, not adding a `require`. Its own lakefile notes that the
+  development began dependency-free, because colour erasure needs only `Nat`,
+  `List` and `omega`.
+
+What it proves that bears on pflow-lean:
+
+| libpetri | What it shows | pflow-lean counterpart |
+|---|---|---|
+| `Basic.lean`: `CMarking := PlaceId → List Colour`, `AMarking := PlaceId → Nat`, `alpha m p = (m p).length` | coloured markings as per-place FIFO token queues, with the counting abstraction defined as colour erasure | `Core/Token.lean`: `LNet.Token` (Σ place, data, schema evidence), `TMarking`, `LNet.count`. Ours keeps the token's evidence inside the token. Theirs keeps a bare `Nat` colour plus per-arc guards. |
+| `Soundness.lean`: **`proposition_one`** (α(R(N)) ⊆ R(N̂)), carried by the simulation lemma `prop1_step` | every concrete coloured run is an abstract counting run: the verifier's untimed abstraction covers every run | `LNet.count_treach` (with `Binding.count_result`) is the same theorem shape for our token layer. Cite libpetri as prior mechanized work; ours is not new. |
+| Finding 1, `guard_hypothesis_is_necessary`; Finding 2, `unit_output_hypothesis_is_necessary` | decidable counterexamples: a guarded consume-all arc, or an action writing more than one token per output place, breaks the abstraction | When pflow-lean adds guards and data places, the counting view stays sound only under the same side conditions. Our `Binding` consumes exactly `pre t` and has no consume-all arc. Read these two before extending it. |
+| `Refinement.lean`: **`precompiled_refines_bitmap_immediate`**; `Conservation.lean`: `token_conservation`; `Ring.lean`: `Pool.proj` | an optimized executor (a flat ring-buffer pool) refines the reference backend cycle by cycle, through a projection onto per-place lists. Each firing's queue is exactly delivered ++ reset-destroyed ++ survivors. | The template for Layer 7 (codegen correctness): a generated backend is a refinement of the net under a projection map. `Tense/Codegen.lean`'s `Backend.correct_iff_decideCorrect` checks per-net correctness. libpetri's per-cycle refinement with a projection is the general form to follow. |
+| `InvariantSum.lean`, `StateEquation.lean`, `Semiflow.lean`, `Novel/Farkas.lean` | P-invariant sums, the state equation and semiflows, using Mathlib `Finset.sum`/`Matrix` | `Core/InvariantLift.lean`, `LNet.wsum_reach`, `isInvariant_of_invB` are core-Lean equivalents. Their Farkas and orbit-completeness proofs are what Mathlib bought them; we have no counterpart yet. |
+| `Sched.lean`, `TimedCycle.lean`, `Novel/Dbm.lean` | timed ready-queue ordering, deadlines, difference-bound matrices | out of scope: pflow-lean is untimed |
+
+Verdict for pflow-lean's token layer: **KNOWN, mechanized**. Colour erasure as
+a sound over-approximation is libpetri's Proposition 1. Our version differs in
+three ways: tokens are Σ types carrying their evidence, firing is a `Binding`
+returned as data, and it is proved in core Lean only. Present those as API and
+packaging choices, not as a new result.
+
 ---
 
 ## For workers: cite-this, don't-rederive list
@@ -669,6 +712,12 @@ bisimilar ones", not a token-wise recursive equality.
 - Layer 7: the exact-on-bounded-nets claim is partition refinement (Paige–Tarjan);
   cite it. Jančar 1995 is why the unbounded case cannot be exact.
 - Layer 8: cite nauty/Traces and RDFC-1.0 for the canonical-form technique.
+- Core tokens and Layer 7: cite libpetri (debe/libpetri, Apache-2.0) for colour
+  erasure (`proposition_one`) and executor refinement
+  (`precompiled_refines_bitmap_immediate`). Re-prove in core Lean and never
+  `require` it, because it pulls in Mathlib. Any adapted file keeps its licence
+  text and the line "Copyright 2025 libpetri contributors" and says what was
+  changed.
 
 ## Method and limits
 

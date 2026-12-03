@@ -29,6 +29,11 @@ A token-level firing is a `Binding`: which tokens are consumed, what stays,
 and which tokens are produced, kept as data so a service can return it. What
 the produced data is (a transition's computation over the consumed data) is
 left open here, so data-carrying nets fit without changing this layer.
+
+Prior work: libpetri (https://github.com/debe/libpetri, Apache-2.0) proves the
+same colour-erasure soundness, `proposition_one` (α(R(N)) ⊆ R(N̂)), over
+Mathlib. This file is an independent core-Lean proof and copies no code.
+See `PRIOR-WORK.md`.
 -/
 
 namespace Pflow
