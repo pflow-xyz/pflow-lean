@@ -26,9 +26,11 @@ jobs:
         run: |
           if grep -n "declaration uses.*sorry" build.log; then exit 1; fi
 
-      - name: Core stands alone (does not import Tense)
+      - name: Core stands alone (does not import Tense; nothing in the main package imports Mathlib)
         run: |
           if grep -rn "PflowLean.Tense" PflowLean/Core PflowLean/Core.lean; then exit 1; fi
+          if grep -rnE "^import (Mathlib|Batteries|Std)" PflowLean PflowLean.lean PflowLeanTests PflowLeanTests.lean; then exit 1; fi
+          if grep -n "mathlib" lakefile.toml lake-manifest.json; then exit 1; fi
           lake build PflowLean.Core
 
       - name: Examples as tests
@@ -41,3 +43,29 @@ jobs:
 
       - name: Generated example has not drifted from its models
         run: tools/gen-examples.sh --check
+
+  # The verification package: Core + Mathlib, in verify/. Mathlib comes as
+  # prebuilt oleans (lake exe cache get); it is never compiled here.
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Same toolchain as Core
+        run: diff lean-toolchain verify/lean-toolchain
+
+      - name: Build and test the verification package
+        working-directory: verify
+        run: |
+          set -o pipefail
+          lake exe cache get
+          lake build 2>&1 | tee build.log
+          lake test 2>&1 | tee -a build.log
+          if grep -n "declaration uses.*sorry" build.log; then exit 1; fi

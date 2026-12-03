@@ -664,13 +664,14 @@ statements cited below.
   line, and must say what was changed (Apache-2.0 §4). Those files stay
   Apache-2.0 inside this MIT repository. Recording the relationship in this
   file, without copying any code, needs only the citation.
-- **No Mathlib for us.** libpetri now requires Mathlib (`rev = "v4.32.2"`, on
-  Lean 4.32.2; we use core Lean 4.33.0 only). 32 files import Mathlib directly,
-  `Soundness.lean` among them (`Mathlib.Logic.Relation`). Only `Basic.lean` has
-  no imports. Reuse therefore means re-proving its statements and proof ideas in
-  core Lean, not adding a `require`. Its own lakefile notes that the
-  development began dependency-free, because colour erasure needs only `Nat`,
-  `List` and `omega`.
+- **Mathlib only in `verify/`.** libpetri requires Mathlib (`rev = "v4.32.2"`, on
+  Lean 4.32.2; we use 4.33.0). 32 files import it directly, `Soundness.lean`
+  among them (`Mathlib.Logic.Relation`), and only `Basic.lean` has no imports.
+  Under the rule of 2026-12-03, Core stays Mathlib-free, and reuse of its
+  proofs goes in pflow-lean's verification package (`verify/`, Core + Mathlib
+  v4.33.0), adapted to that toolchain with the attribution above. Its own
+  lakefile notes that colour erasure needs only `Nat`, `List` and `omega`, so
+  that part stays in Core (`Core/Token.lean`, re-proved independently).
 
 What it proves that bears on pflow-lean:
 
@@ -688,6 +689,37 @@ a sound over-approximation is libpetri's Proposition 1. Our version differs in
 three ways: tokens are Σ types carrying their evidence, firing is a `Binding`
 returned as data, and it is proved in core Lean only. Present those as API and
 packaging choices, not as a new result.
+
+## Mechanized prior work: petri-nets-lean4 (Karp–Miller, coverability, P-invariants; Lean 4 + Mathlib)
+
+Added 2026-12-03. ✔: I opened the repository and read its README and lakefile.
+
+- **Source.** [franck44/petri-nets-lean4](https://github.com/franck44/petri-nets-lean4),
+  Apache-2.0, read at `b11ca22`, about 7k lines. It requires Mathlib (commit
+  `079459b`) and CSLib (`e37c15a`) on Lean **v4.36.0-rc2**.
+- **What it proves.** Weighted P/T nets with firing, monotonicity and
+  budgeted repetition of firing sequences. It has the incidence matrix and
+  state equation, and P-invariants (algebra, synthesis through the kernel of
+  the incidence map, boundedness). Its main result is an executable
+  depth-first **Karp–Miller** algorithm with termination, soundness and
+  completeness proofs. From it, place boundedness, dead transitions,
+  simultaneous unboundedness and finiteness of the reachable set are
+  decidable (`WeightedNet.decidablePlaceBoundedFrom`,
+  `decidableTransitionDeadFrom`, `decidableFiniteReachable`).
+- **Bearing on pflow-lean.** This is what `pflow_lean` lacks for nets whose
+  reachable set is too large to enumerate or infinite. It gives sound
+  "unknown → proved" routes for place-boundedness and dead transitions. Its
+  completeness proof needs Dickson's lemma or König's lemma, which is
+  Mathlib territory, so any reuse belongs in `verify/`. One observation: a
+  coverability set given by the server with a closure check can certify
+  safety on an unbounded net with no Mathlib at all, the way `closedB` does
+  for finite nets. That direction is Core-shaped. The completeness direction
+  is not.
+- **Toolchain.** It cannot be required as is: Lake builds every package with
+  one toolchain, and pflow-lean is on v4.33.0. Either port its modules into
+  `verify/` at Mathlib v4.33.0, keeping the Apache-2.0 header, its copyright
+  line and a change note, or move pflow-lean to its toolchain once a
+  matching Mathlib release exists. Never move Core's toolchain for it alone.
 
 ---
 
@@ -714,10 +746,10 @@ packaging choices, not as a new result.
 - Layer 8: cite nauty/Traces and RDFC-1.0 for the canonical-form technique.
 - Core tokens and Layer 7: cite libpetri (debe/libpetri, Apache-2.0) for colour
   erasure (`proposition_one`) and executor refinement
-  (`precompiled_refines_bitmap_immediate`). Re-prove in core Lean and never
-  `require` it, because it pulls in Mathlib. Any adapted file keeps its licence
-  text and the line "Copyright 2025 libpetri contributors" and says what was
-  changed.
+  (`precompiled_refines_bitmap_immediate`). Core stays Mathlib-free: adapt
+  Mathlib-based proofs from it or from petri-nets-lean4 only into `verify/`.
+  Each adapted file keeps its Apache-2.0 licence text and copyright line, and
+  says what was changed.
 
 ## Method and limits
 

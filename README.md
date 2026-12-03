@@ -9,6 +9,7 @@ pinned in `lean-toolchain`). Extracted from the Lean project that ships with
 | `PflowLean.Core` | **the small stable surface**: the labelled net `LNet`, incidence columns and P-invariants (`IsInvariant`, `y·C = 0`), `invariant_lift` (gluing), `LNet.wsum_reach` (an invariant is conserved on every reachable marking), and Σ-typed tokens with the counting marking as a derived view (`Core/Token.lean`), decidable finite reachability (`explore`, `closedB`, `FinNet.reach_iff`, `FinNet.forall_reach`, 1-safety, deadlock-freedom, home states, liveness), and certificate lemmas with witnesses as data (`Core/Certify.lean`) | ~1.3k lines, builds in seconds |
 | `PflowLean.Tense` | the theory built on Core: trace equivalence, bisimilarity, isomorphism, the tropical/QTT zipper, composition, nesting, codegen correctness, canonical forms (the book's Chapter 24) | ~9k lines |
 | `PflowLeanTests` | examples as tests: pflow.xyz models exported to Lean by `tools/pflow2lean.py`, plus the theorems the kernel re-checks. Not part of the library | `lake test` |
+| `PflowLeanVerify` (in `verify/`, its own Lake package) | **the verification package: Core + Mathlib.** Core's notions restated in Mathlib's vocabulary (`Relation.ReflTransGen`, `Set`, `Set.Finite`, `Finset` sums, `Multiset`s of tokens), and the home for proofs that need Mathlib, such as reuse of libpetri or petri-nets-lean4 (`PRIOR-WORK.md`). Nothing in Core or Tense imports it | `cd verify && lake exe cache get && lake build` |
 
 Core never imports Tense. Depending on it:
 
@@ -25,12 +26,32 @@ import PflowLean.Core      -- or PflowLean.Tense for everything
 
 ## Build and test
 
+The verification package (Mathlib) builds separately: `cd verify && lake exe cache get && lake build && lake test`.
+
 ```bash
 lake build            # the library
 lake test             # builds PflowLeanTests (the examples) as the test driver
 lake build PflowLean.Core   # Core alone
 grep -rn sorry PflowLean/   # expect: no output
 ```
+
+## API choice: Core is Mathlib-free; Mathlib lives in `verify/`
+
+`PflowLean` (Core and Tense) depends on nothing but core Lean. CI fails if any
+of its files imports Mathlib, Batteries or Std, or if its lakefile or manifest
+mentions Mathlib. Anything that needs Mathlib, including theorems reused from
+Mathlib-based developments, goes in the separate Lake package in `verify/`
+(`PflowLeanVerify`). That package requires Core from the same checkout and
+Mathlib at the tag matching `lean-toolchain` (`v4.33.0`; bump the two
+together). Its oleans are fetched with `lake exe cache get` and never built
+from source.
+
+pflow.xyz's `pflow_lean` builds each certificate file from templates. Each
+part of a file says which package it needs. A file imports `PflowLean.Core`
+alone unless some statement needs Mathlib: at present, the optional
+restatements over `X.reachSet` (`mathlib: true`). In that case it imports
+`PflowLeanVerify` instead. The server keeps one prebuilt copy of each and
+checks a file in the copy its imports name.
 
 ## API choice: tokens are Σ types; the counting marking is a view
 

@@ -1,0 +1,26 @@
+name = "PflowLeanVerify"
+version = "0.1.0"
+defaultTargets = ["PflowLeanVerify"]
+testDriver = "PflowLeanVerifyTests"
+description = "pflow-lean's verification package: Core restated in Mathlib's vocabulary, and the proofs that need Mathlib. Core itself never depends on Mathlib."
+license = "MIT"
+
+# Core, from the same checkout. Core stays Mathlib-free; only this package
+# adds Mathlib.
+[[require]]
+name = "PflowLean"
+path = ".."
+
+# Mathlib at the tag matching lean-toolchain exactly (v4.33.0). Bump both
+# together. Fetch prebuilt oleans with `lake exe cache get`; never build
+# Mathlib from source.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.0"
+
+[[lean_lib]]
+name = "PflowLeanVerify"
+
+[[lean_lib]]
+name = "PflowLeanVerifyTests"
