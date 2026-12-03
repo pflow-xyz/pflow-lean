@@ -6,7 +6,7 @@ pinned in `lean-toolchain`). Extracted from the Lean project that ships with
 
 | Import | What it is | Size |
 |---|---|---|
-| `PflowLean.Core` | **the small stable surface**: the labelled net `LNet`, incidence columns and P-invariants (`IsInvariant`, `y·C = 0`), `invariant_lift` (gluing), `LNet.wsum_reach` (an invariant is conserved on every reachable marking), and decidable finite reachability (`explore`, `closedB`, `FinNet.reach_iff`, `FinNet.forall_reach`, 1-safety, deadlock-freedom, home states, liveness) | ~1.1k lines, builds in seconds |
+| `PflowLean.Core` | **the small stable surface**: the labelled net `LNet`, incidence columns and P-invariants (`IsInvariant`, `y·C = 0`), `invariant_lift` (gluing), `LNet.wsum_reach` (an invariant is conserved on every reachable marking), and decidable finite reachability (`explore`, `closedB`, `FinNet.reach_iff`, `FinNet.forall_reach`, 1-safety, deadlock-freedom, home states, liveness), and certificate lemmas with witnesses as data (`Core/Certify.lean`) | ~1.3k lines, builds in seconds |
 | `PflowLean.Tense` | the theory built on Core: trace equivalence, bisimilarity, isomorphism, the tropical/QTT zipper, composition, nesting, codegen correctness, canonical forms (the book's Chapter 24) | ~9k lines |
 | `PflowLeanTests` | examples as tests: pflow.xyz models exported to Lean by `tools/pflow2lean.py`, plus the theorems the kernel re-checks. Not part of the library | `lake test` |
 
@@ -31,6 +31,34 @@ lake test             # builds PflowLeanTests (the examples) as the test driver
 lake build PflowLean.Core   # Core alone
 grep -rn sorry PflowLean/   # expect: no output
 ```
+
+## API choice: witnesses are data, properties are `Prop`
+
+A proof that *hands back something* returns it as data (`Type`): a firing
+sequence and the marking it reaches (`FinNet.Run`), a counterexample or a
+reachability witness (`FinNet.Witness q`: a run whose final marking passes the
+Boolean test `q`), a reachable deadlock (`Witness.deadlock`, a subtype
+`{m // RReach … m ∧ ∀ t, ¬ Enabled t m}`). Their fields can be computed and
+read back out of the proof term, which is how a tool such as pflow.xyz's
+`pflow_lean` returns the trace it certified. Each has a `Prop` corollary
+(`Witness.exists`) for use in further proofs.
+
+A claim about *every* reachable marking (an invariant is conserved, a place is
+bounded, no deadlock is reachable) stays a `Prop`: there is nothing to return
+but the fact. The `∃` that remain in `Tense/` are of that kind: they quantify
+over relations (a bisimulation exists) or occur inside universal statements,
+and are not witnesses a caller extracts.
+
+## Certificate lemmas (`Core/Certify.lean`)
+
+| Lemma | Turns | into |
+|---|---|---|
+| `isInvariant_of_invB` | a `decide`-checked Bool `y·C = 0` | `IsInvariant` |
+| `LNet.wsum_reach` | an invariant | `y·m = y·m₀` on every reachable `m` |
+| `LNet.reach_wsum_le` | an invariant `y ≥ c` with `y·m₀ ≤ K` | `c·m ≤ K` on every reachable `m` |
+| `LNet.reach_le_of_invariant` | a semi-positive invariant with `y p ≥ 1` | a bound on place `p` |
+| `FinNet.forall_reach` | `closed` + a Bool over the explored list | a theorem about every reachable marking |
+| `FinNet.Witness.ofCheck` | a `decide`-checked run of a trace | a `Witness` (data) |
 
 ## Licence
 
