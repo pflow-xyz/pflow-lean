@@ -1,10 +1,11 @@
-import PflowProofs.Tense.Codegen
+import PflowLean.Core.InvariantLift
+import PflowLean.Core.Reach
 
 /-!
 # Finite presented nets: what the pflow exporter targets
 
 Core Lean 4 only.  `tools/pflow2lean.py` turns a pflow.xyz JSON-LD model into
-a `FinNet`: layer 1's labelled net `LNet` (`Tense/Net.lean`) together with
+a `FinNet`: the labelled net `LNet` (`Core/Net.lean`) together with
 complete lists of its places and transitions, an initial marking and a fuel
 bound for exploring it.  This module is hand-written and general (it
 quantifies over every `FinNet`); the generated file only instantiates it.
@@ -34,9 +35,6 @@ quantifies over every `FinNet`); the generated file only instantiates it.
 -/
 
 namespace Pflow
-namespace Examples
-
-open Tense
 
 /-! ## Breadth-first search -/
 
@@ -150,9 +148,6 @@ structure FinNet (Λ : Type) where
 namespace FinNet
 
 variable {Λ : Type} (X : FinNet Λ)
-
-/-- The configuration the net denotes: layer 1's `Conf` at the initial marking. -/
-def toConf : Conf Λ := ⟨X.N, X.m0⟩
 
 /-- Equality of markings, decided on the place list. -/
 @[reducible] def decEq : DecidableEq X.N.Marking := X.N.markingDecEq X.Ps X.hPs
@@ -363,5 +358,4 @@ theorem toSet_fire (hc : X.closed = true) (h1 : X.oneSafeB = true)
 
 end FinNet
 
-end Examples
 end Pflow

@@ -1,5 +1,5 @@
-import PflowProofs.Tense.PflowQTT
-import PflowProofs.Tense.Canonicity
+import PflowLean.Tense.PflowQTT
+import PflowLean.Tense.Canonicity
 
 /-!
 # The zipper `W(M) = 𝓛 × M × 𝓡` as a type (layer 4)

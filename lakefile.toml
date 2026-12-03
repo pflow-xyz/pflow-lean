@@ -1,5 +1,17 @@
-name = "PflowProofs"
-defaultTargets = ["PflowProofs"]
+name = "PflowLean"
+version = "0.1.0"
+description = "Lean 4 proofs about Petri nets: a small Core (nets, incidence, P-invariants, finite reachability) and the Tense equalities on top. Core Lean only, no Mathlib."
+keywords = ["petri-nets", "lean4", "formal-verification"]
+license = "CC0-1.0"
+defaultTargets = ["PflowLean"]
+testDriver = "PflowLeanTests"
 
+# `import PflowLean.Core` is the small stable surface (nets, P-invariants,
+# finite reachability); `import PflowLean.Tense` is the theory built on it.
 [[lean_lib]]
-name = "PflowProofs"
+name = "PflowLean"
+
+# Examples-as-tests: generated nets plus the theorems the kernel re-checks.
+# Not part of the library; `lake test` builds it.
+[[lean_lib]]
+name = "PflowLeanTests"

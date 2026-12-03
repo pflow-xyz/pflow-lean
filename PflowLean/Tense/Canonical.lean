@@ -1,4 +1,4 @@
-import PflowProofs.Tense.Equalities
+import PflowLean.Tense.Equalities
 
 /-!
 # Identity: a canonical form for finite nets up to isomorphism (layer 8)

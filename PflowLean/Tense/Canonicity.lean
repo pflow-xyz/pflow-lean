@@ -1,5 +1,5 @@
-import PflowProofs.Tense.Equalities
-import PflowProofs.Tense.Tropical
+import PflowLean.Tense.Equalities
+import PflowLean.Tense.Tropical
 
 /-!
 # Canonicity: each tense's equality is *the* canonical one (layer 3)

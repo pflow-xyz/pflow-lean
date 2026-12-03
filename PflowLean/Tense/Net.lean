@@ -1,4 +1,5 @@
-import PflowProofs.InvariantLift
+import PflowLean.Core.Net
+import PflowLean.Core.Finite
 
 /-!
 # Tense equalities, part 1: labelled P/T nets and their transition system
@@ -38,32 +39,7 @@ P/T net, `Nat` markings, the usual enabling/firing rule) living next to
 namespace Pflow
 namespace Tense
 
-/-- A labelled place/transition net over the label alphabet `Λ`.
-`pre t p` / `post t p` are the arc weights; `label t` is the observable action. -/
-structure LNet (Λ : Type) where
-  P : Type
-  T : Type
-  pre : T → P → Nat
-  post : T → P → Nat
-  label : T → Λ
-
 variable {Λ : Type}
-
-/-- A marking of `N`. -/
-abbrev LNet.Marking (N : LNet Λ) := N.P → Nat
-
-/-- Enabling: every place carries at least the pre-weight. -/
-def LNet.Enabled (N : LNet Λ) (t : N.T) (m : N.Marking) : Prop :=
-  ∀ p, N.pre t p ≤ m p
-
-/-- Firing: consume `pre`, produce `post`. -/
-def LNet.fire (N : LNet Λ) (t : N.T) (m : N.Marking) : N.Marking :=
-  fun p => m p - N.pre t p + N.post t p
-
-/-- Bridge to the `Trans`/`Net` encoding of `InvariantLift` (integer columns),
-given an enumeration of the transitions. -/
-def LNet.toNet (N : LNet Λ) (Ts : List N.T) : Net N.P :=
-  Ts.map fun t => ⟨fun p => (N.pre t p : Int), fun p => (N.post t p : Int)⟩
 
 /-- A configuration: a net together with a marking of it (the zipper with its
 hole; the whole `(net, marking)` pair is what the equalities compare). -/
@@ -90,6 +66,10 @@ theorem Trace.cons_iff {c : Conf Λ} {a : Λ} {w : List Λ} :
     | cons hs ht => exact ⟨_, hs, ht⟩
   · rintro ⟨d, hs, ht⟩
     exact Trace.cons hs ht
+
+/-- The configuration a finite presented net denotes: a `Conf` at its initial
+marking.  (The bridge from `Core`'s `FinNet` into the tense equalities.) -/
+def _root_.Pflow.FinNet.toConf {Λ : Type} (X : FinNet Λ) : Conf Λ := ⟨X.N, X.m0⟩
 
 end Tense
 end Pflow

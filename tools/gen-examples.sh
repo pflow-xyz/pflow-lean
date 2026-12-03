@@ -5,7 +5,7 @@
 #   tools/gen-examples.sh --seal     also write each model's sealed CID into its @id
 #   tools/gen-examples.sh --check    regenerate into a temp dir and fail on any drift
 #
-# Run from anywhere; paths are relative to proofs/.  Needs Go (it runs the
+# Run from anywhere; paths are relative to the repo root.  Needs Go (it runs the
 # pinned tools with `go run module@version`, so no local checkout is used),
 # Python 3, and network access to the Go module proxy on first run.
 #
@@ -16,7 +16,7 @@
 #   2. verify go-pflow `pflow verify --json`: reachability, boundedness,
 #             1-safety per place, deadlock-freedom, liveness, P-invariants,
 #             plus any properties listed in models/<stem>.props.
-#   3. export tools/pflow2lean.py writes PflowProofs/Examples/MutexNets.lean,
+#   3. export tools/pflow2lean.py writes PflowLeanTests/MutexNets.lean,
 #             in which the kernel re-checks what step 2 reported.
 set -euo pipefail
 
@@ -27,7 +27,7 @@ CIDPROBE="github.com/pflow-xyz/pflow-xyz/cmd/cidprobe@${PFLOW_XYZ_REV}"
 
 cd "$(dirname "$0")/.."
 MODELS=(models/mutex.jsonld models/mutex-renamed.jsonld models/mutex-nolock.jsonld)
-OUT=PflowProofs/Examples/MutexNets.lean
+OUT=PflowLeanTests/MutexNets.lean
 
 mode=write
 case "${1:-}" in

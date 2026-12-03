@@ -1,4 +1,4 @@
-import PflowProofs.Tense.Equalities
+import PflowLean.Tense.Equalities
 
 /-!
 # Trace equivalence does not imply bisimilarity

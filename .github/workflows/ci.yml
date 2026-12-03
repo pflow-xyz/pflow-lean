@@ -1,0 +1,43 @@
+name: lean
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: lake build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+
+      - name: No sorry
+        run: |
+          if grep -n "declaration uses.*sorry" build.log; then exit 1; fi
+
+      - name: Core stands alone (does not import Tense)
+        run: |
+          if grep -rn "PflowLean.Tense" PflowLean/Core PflowLean/Core.lean; then exit 1; fi
+          lake build PflowLean.Core
+
+      - name: Examples as tests
+        run: lake test
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+          cache: false
+
+      - name: Generated example has not drifted from its models
+        run: tools/gen-examples.sh --check

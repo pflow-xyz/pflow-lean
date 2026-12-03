@@ -1,4 +1,4 @@
-import PflowProofs.Tense.Equalities
+import PflowLean.Tense.Equalities
 
 /-!
 # The tropical (max-plus) semiring and the past summary as a homomorphism

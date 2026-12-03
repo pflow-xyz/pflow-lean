@@ -1,4 +1,4 @@
-import PflowProofs.Tense.Zipper
+import PflowLean.Tense.Zipper
 
 /-!
 # Quantities: tropical grades as token counts, and graded bisimulation (layer 5)

@@ -1,17 +1,43 @@
-# proofs/ — Lean 4 proofs for the book
+# pflow-lean
 
-Core Lean 4 only (pinned in `lean-toolchain`, currently `v4.33.0`). **No
-mathlib, no Std/Batteries** — every lemma is proved from the core library.
+Lean 4 proofs about Petri nets, with **no Mathlib** (core Lean only, toolchain
+pinned in `lean-toolchain`). Extracted from the Lean project that ships with
+[the pflow book](https://github.com/pflow-xyz/book-pflow-xyz), with its history.
 
-## Build
+| Import | What it is | Size |
+|---|---|---|
+| `PflowLean.Core` | **the small stable surface**: the labelled net `LNet`, incidence columns and P-invariants (`IsInvariant`, `y·C = 0`), `invariant_lift` (gluing), `LNet.wsum_reach` (an invariant is conserved on every reachable marking), and decidable finite reachability (`explore`, `closedB`, `FinNet.reach_iff`, `FinNet.forall_reach`, 1-safety, deadlock-freedom, home states, liveness) | ~1.1k lines, builds in seconds |
+| `PflowLean.Tense` | the theory built on Core: trace equivalence, bisimilarity, isomorphism, the tropical/QTT zipper, composition, nesting, codegen correctness, canonical forms (the book's Chapter 24) | ~9k lines |
+| `PflowLeanTests` | examples as tests: pflow.xyz models exported to Lean by `tools/pflow2lean.py`, plus the theorems the kernel re-checks. Not part of the library | `lake test` |
 
-```bash
-cd proofs
-~/.elan/bin/lake build        # expect: "Build completed successfully"
-grep -rn sorry PflowProofs/    # expect: no output
+Core never imports Tense. Depending on it:
+
+```toml
+[[require]]
+name = "PflowLean"
+git = "https://github.com/pflow-xyz/pflow-lean"
+rev = "v0.1.0"
 ```
 
-## `PflowProofs/InvariantLift.lean` — P-invariants lift across pushout along places
+```lean
+import PflowLean.Core      -- or PflowLean.Tense for everything
+```
+
+## Build and test
+
+```bash
+lake build            # the library
+lake test             # builds PflowLeanTests (the examples) as the test driver
+lake build PflowLean.Core   # Core alone
+grep -rn sorry PflowLean/   # expect: no output
+```
+
+## Licence
+
+Lean sources and tools: MIT ([LICENSE](LICENSE)). Models (`models/`) and prose
+documents: CC0 ([CC0-1.0.txt](CC0-1.0.txt)), as in the book repository.
+
+## `PflowLean/Core/InvariantLift.lean` — P-invariants lift across pushout along places
 
 This is roadmap item **P4** (`PROOF-ROADMAP.md`) and the statement Appendix E
 rests on: "P-invariants of a component are still derivable from the
@@ -93,7 +119,7 @@ enumeration list, so no Fintype machinery is needed. The invariant is
 relative to the enumeration `L`; for the concrete types `Ch`, `Q6` the lists
 are complete and duplicate-free (`Q6.all_nodup`, `Q6.all_cov`).
 
-## `PflowProofs/Examples/` — an elementary net, end to end
+## `PflowLeanTests/` — an elementary net, end to end
 
 A worked example of the whole chain on one concrete net: a two-process mutual
 exclusion lock (five places, four transitions), authored as a pflow.xyz
@@ -108,9 +134,9 @@ JSON-LD model and carried into Lean by a generator, not by hand.
 | `models/*.verify.json` | go-pflow's `pflow verify --json` report for each model, committed as a receipt |
 | `tools/gen-examples.sh` | the pipeline: seal → verify → export; `--check` fails on drift, `--seal` writes a new CID into `@id` |
 | `tools/pflow2lean.py` | the exporter (Python stdlib); refuses anything not elementary: colours, inhibitor arcs, weights ≠ 1, capacity ≠ 1 |
-| `PflowProofs/Examples/Finite.lean` | hand-written, general: `FinNet`, BFS with a soundness proof, reachability from a closed cover, 1-safety, home state, liveness, and P/T = elementary-net semantics on 1-safe nets |
-| `PflowProofs/Examples/MutexNets.lean` | **generated, do not edit**: the three nets and their per-model `decide` checks |
-| `PflowProofs/Examples/Elementary.lean` | hand-written: the library's general theorems applied to the mutex |
+| `PflowLean/Core/Finite.lean` | hand-written, general: `FinNet`, BFS with a soundness proof, reachability from a closed cover, 1-safety, home state, liveness, and P/T = elementary-net semantics on 1-safe nets |
+| `PflowLeanTests/MutexNets.lean` | **generated, do not edit**: the three nets and their per-model `decide` checks |
+| `PflowLeanTests/Elementary.lean` | hand-written: the library's general theorems applied to the mutex |
 
 ### Regenerate
 

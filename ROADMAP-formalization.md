@@ -16,9 +16,9 @@ The project-datum mirror of this file is roadmap `tense-formalization-roadmap`
 The merge captain keeps the status column current as layers land.
 
 **Where the code goes.** Everything lands in this lake project (`proofs/`,
-`PflowProofs`, core Lean 4 `v4.33.0`, **no mathlib, no Std/Batteries**), under
-`PflowProofs/Tense/`, one module per layer, each imported from
-`PflowProofs.lean`. The [`LEAN-ROADMAP.md`](LEAN-ROADMAP.md) rules hold here as
+`PflowLean`, core Lean 4 `v4.33.0`, **no mathlib, no Std/Batteries**), under
+`PflowLean/Tense/`, one module per layer, each imported from
+`PflowLean.lean`. The [`LEAN-ROADMAP.md`](LEAN-ROADMAP.md) rules hold here as
 well: a reader runs `lake build` and the claims check, and no claimed theorem
 carries an undocumented `sorry`.
 
@@ -27,7 +27,7 @@ QTT instantiated with the tropical semiring: "the zipper whose hole is a
 universe") is not on any host or branch we can reach (checked 2026-12-01:
 valoper, gir, workbit, every branch of the stackdump and pflow-xyz repos).
 Matt judged it lost, and it is being **rebuilt from scratch** as
-`PflowProofs/Tense/PflowQTT.lean` (2026-12-01). Layer 1 was likewise rebuilt
+`PflowLean/Tense/PflowQTT.lean` (2026-12-01). Layer 1 was likewise rebuilt
 here (`Tense/Net.lean`, `Tense/Tropical.lean`) rather than reused.
 
 **Lineage.** The word *bisimulation* in this project goes back to Matt's talk
@@ -83,7 +83,7 @@ before it goes into the book.
 | 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | **done** 2026-12-02 (run f2bbf67d), no `sorry`, no new axioms: `FNet.canon` (computable, the least encoding over all orderings: brute force, exponential), `canon_eq_of_iso` (soundness, no hypotheses), `iso_of_canon_eq` / `canon_eq_iff` (completeness, given an injective label code), `Conf.canon_present_eq_iff` (any finite `Conf`), `cid_eq_of_iso`, `iso_or_collision`, `cid_eq_iff` (injective hash); 1-WL `wlInv_eq_of_iso` and `wl_not_complete` (C₆ vs two triangles). **Finding:** today's pflow CID (`seal-cid.mjs`: RDFC-1.0 + SHA-256) hashes a *named* presentation, so renaming gives a different CID; it does **not** compute `canon`. **Implemented (2026-12-02, run 467b2a0e):** `shape_cid`, an additive name for the iso class beside the unchanged document `cid`: pflow-rs `pflow-canon` (183056e, 38783f1; spec `docs/shape-cid.md`) and a Go port in pflow-xyz `internal/shape` (91e78df, live). Not `H (canon F)`: individualisation-refinement; completeness tested (793,585 nets agree with a port of `canon`), not proved. Book Ch 15 says so. **Open:** proved pruning; capacities, inhibitor arcs and colours in the Lean | `feat/tense-identity` @ 4ef6e2b |
 | 5 | Quantities | `Tense/Graded.lean` | **done** 2026-12-02 (run 07d34c3c), no `sorry`, no new axioms. Partly positive, partly a precise negative. Proved: the tropical balance equation (`grade_balance`), and the grade as a peak-cost bound (`past_grade_peak`, `runs_deficit_le_grade`). **Negative:** max-plus grades cannot give an exact count (`no_total_count`; the cause is that `⊞` is idempotent). The exact count is given by the dual numbers `ℕ[ε]/ε²` (`past_count`), at the price of a zero divisor. Graded bisimulation is an equivalence and strictly finer than plain bisimilarity (`gbisimilar_strict`). It is characterised in Z (`gbisimilar_iff_beh_eq`) and preserves cost bounds exactly (`IsGBisim.costBound_iff`). **Open:** PflowQTT over a general `SemiringStr`; a graded `Backend.Correct`. **Out of scope:** the ODE relaxation, which needs reals | `feat/tense-graded` @ 5d72430 |
 | 9 | Book revision | chapters (on top of `refocus-2026-12`) | **done 2026-12-02** (Matt ungated it with his answers): Ch 15 states the iso-class CID as the target and that today's sealer hashes names (serialiser unchanged); Ch 20 *Three Witnesses and a Fourth* (wording as proposed); new Ch 24 *Past, Present, Future: One Equality per Tense* in Part VIII; Epilogue to Ch 25 with a redirect; Appendix E's tense section moved; `CLAUDE.md` rule amended. Lands together with the `refocus-2026-12` merge | `book/tense-identity-witnesses`, `book/tense-chapter` → `land/tense-book` |
-| E1 | Worked example: an elementary net, end to end | `Examples/Finite.lean`, `Examples/MutexNets.lean` (generated), `Examples/Elementary.lean` | **done** 2026-12-02 (run 629250e8), no `sorry`, no new axioms: a two-process mutex authored as a pflow.xyz model, sealed by pflow-xyz's sealer, analysed by go-pflow's `pflow verify`, exported by `tools/pflow2lean.py`; proved 1-safe, P/T = elementary-net semantics, invariants conserved (`wsum_reach`, and lifted by `invariant_lift`), mutual exclusion from the invariant, deadlock-free, reversible, live; a 3-state backend decided `Backend.Correct`; not bisimilar to the lock-free net (decided); a renamed copy has another pflow CID and the same `canon`, which proves it isomorphic. Also closes layer 7's "computing the reachable list" for finite nets (`FinNet.reach_iff`). See README, *Examples* | `feat/elementary-example` |
+| E1 | Worked example: an elementary net, end to end | `Core/Finite.lean`, `PflowLeanTests/MutexNets.lean` (generated), `PflowLeanTests/Elementary.lean` | **done** 2026-12-02 (run 629250e8), no `sorry`, no new axioms: a two-process mutex authored as a pflow.xyz model, sealed by pflow-xyz's sealer, analysed by go-pflow's `pflow verify`, exported by `tools/pflow2lean.py`; proved 1-safe, P/T = elementary-net semantics, invariants conserved (`wsum_reach`, and lifted by `invariant_lift`), mutual exclusion from the invariant, deadlock-free, reversible, live; a 3-state backend decided `Backend.Correct`; not bisimilar to the lock-free net (decided); a renamed copy has another pflow CID and the same `canon`, which proves it isomorphic. Also closes layer 7's "computing the reachable list" for finite nets (`FinNet.reach_iff`). See README, *Examples* | `feat/elementary-example` |
 
 **Queue (Matt, 2026-12-02), in order.** Layers 1–3, 6a, 6b and the layer 4
 foundation are on `main` at `1cdb981`.
@@ -590,7 +590,7 @@ before it enters a chapter; and run the book's own checks (`mdbook build`,
 
 Workers build on their own branches and report the branch to the merge
 captain; they never merge. The captain merges to `main` once
-`lake build` is green and `grep -rn sorry PflowProofs/` shows nothing
+`lake build` is green and `grep -rn sorry PflowLean/` shows nothing
 undocumented. Every `sorry` that remains is named in this file with its
 reason. Pushing `main` deploys book.pflow.xyz (the book's in-app webhook), so
 only reviewed, building work reaches it.

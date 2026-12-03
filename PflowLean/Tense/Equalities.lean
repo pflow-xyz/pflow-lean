@@ -1,4 +1,4 @@
-import PflowProofs.Tense.Net
+import PflowLean.Tense.Net
 
 /-!
 # Tense equalities, part 2: one equality per tense

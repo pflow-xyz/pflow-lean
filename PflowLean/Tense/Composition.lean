@@ -1,5 +1,5 @@
-import PflowProofs.Tense.Net
-import PflowProofs.Tense.Equalities
+import PflowLean.Tense.Net
+import PflowLean.Tense.Equalities
 
 /-!
 # Tense layer 6a: gluing open nets, and the open bisimilarity it preserves

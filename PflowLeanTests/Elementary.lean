@@ -1,5 +1,5 @@
-import PflowProofs.Examples.MutexNets
-import PflowProofs.Tense.Canonical
+import PflowLeanTests.MutexNets
+import PflowLean.Tense
 
 /-!
 # A worked example: an elementary net, end to end

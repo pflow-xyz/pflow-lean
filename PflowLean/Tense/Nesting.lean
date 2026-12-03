@@ -1,5 +1,5 @@
-import PflowProofs.Tense.Net
-import PflowProofs.Tense.Equalities
+import PflowLean.Tense.Net
+import PflowLean.Tense.Equalities
 
 /-!
 # Tense layer 6b: nets within nets, and nested bisimulation

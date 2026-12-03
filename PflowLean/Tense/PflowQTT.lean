@@ -1,4 +1,4 @@
-import PflowProofs.Tense.Tropical
+import PflowLean.Tense.Tropical
 
 /-!
 # PflowQTT: quantitative type theory over the tropical semiring
