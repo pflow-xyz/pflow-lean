@@ -1,5 +1,5 @@
 name = "PflowLean"
-version = "0.1.0"
+version = "0.1.1"
 description = "Lean 4 proofs about Petri nets: a small Core (nets, incidence, P-invariants, finite reachability) and the Tense equalities on top. Core Lean only, no Mathlib."
 keywords = ["petri-nets", "lean4", "formal-verification"]
 license = "CC0-1.0"
