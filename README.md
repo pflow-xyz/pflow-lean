@@ -53,6 +53,29 @@ restatements over `X.reachSet` (`mathlib: true`). In that case it imports
 `PflowLeanVerify` instead. The server keeps one prebuilt copy of each and
 checks a file in the copy its imports name.
 
+## In `verify/`: a generic P/T net library and certificate checkers
+
+`verify/PflowLeanVerify/PetriNet/` builds on Core's `LNet`, `Enabled`, `fire`,
+`RReach`, `wsum` and `IsInvariant` without redefining them:
+
+| Module | What it proves |
+|---|---|
+| `PetriNet/Basic` | firing sequences, their link to Core's `RReach`, and the state equation |
+| `PetriNet/Invariant` | weighted P-invariants hold along every run |
+| `PetriNet/Trace` | independence and Mazurkiewicz trace equivalence |
+| `PetriNet/Iso` | net isomorphisms: firing and reachability carry over, reachable sets in bijection |
+| `PetriNet/POR` | partial-order reduction: persistent sets are sound for deadlocks and quiescent markings |
+| `PetriNet/Compose` | bundle composition: event links and read arcs preserve part invariants; place fusion does with equal weights on fused places; composite runs project to the parts |
+
+`verify/PflowLeanVerify/Certificate/` holds generic checkers, each proved sound,
+for certificates an engine can emit over a matrix-form net (`MatNet`): P- and
+T-invariants, minimal T-invariants and exact reachable sets, with results
+carried to a net written with its own types along an isomorphism. Nothing here uses `sorry` or `native_decide`; `#print axioms` shows
+only `propext`, `Classical.choice` and `Quot.sound`.
+
+These modules came from the rns-petri-lean development (residue-number-system
+nets, barrier products, primorial counters), which keeps the examples.
+
 ## API choice: tokens are Σ types; the counting marking is a view
 
 Anything declared as a token is a Σ type: the place it sits in, paired with its
