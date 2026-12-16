@@ -3,3 +3,4 @@ import PflowLeanTests.Elementary
 import PflowLeanTests.Certify
 import PflowLeanTests.GameNets
 import PflowLeanTests.TicTacToe
+import PflowLeanTests.ArcNets
