@@ -6,7 +6,7 @@ pinned in `lean-toolchain`). Extracted from the Lean project that ships with
 
 | Import | What it is | Size |
 |---|---|---|
-| `PflowLean.Core` | **the small stable surface**: the labelled net `LNet`, incidence columns and P-invariants (`IsInvariant`, `y·C = 0`), `invariant_lift` (gluing), `LNet.wsum_reach` (an invariant is conserved on every reachable marking), and Σ-typed tokens with the counting marking as a derived view (`Core/Token.lean`), decidable finite reachability (`explore`, `closedB`, `FinNet.reach_iff`, `FinNet.forall_reach`, 1-safety, deadlock-freedom, home states, liveness), and certificate lemmas with witnesses as data (`Core/Certify.lean`) | ~1.3k lines, builds in seconds |
+| `PflowLean.Core` | **the small stable surface**: the labelled net `LNet`, incidence columns and P-invariants (`IsInvariant`, `y·C = 0`), `invariant_lift` (gluing), `LNet.wsum_reach` (an invariant is conserved on every reachable marking), and Σ-typed tokens with the counting marking as a derived view (`Core/Token.lean`), decidable finite reachability (`explore`, `closedB`, `FinNet.reach_iff`, `FinNet.forall_reach`, 1-safety, deadlock-freedom, home states, liveness), and certificate lemmas with witnesses as data (`Core/Certify.lean`), and read arcs, weighted inhibitor arcs and capacities (`Core/Arcs.lean`: `ANet`, whose steps are steps of its `LNet`, so `ANet.wsum_reach` carries every P-invariant over; `FinANet` decides the extended enabling rule for enumeration and witnesses) | ~1.3k lines, builds in seconds |
 | `PflowLean.Tense` | the theory built on Core: trace equivalence, bisimilarity, isomorphism, the tropical/QTT zipper, composition, nesting, codegen correctness, canonical forms (the book's Chapter 24) | ~9k lines |
 | `PflowLeanTests` | examples as tests: pflow.xyz models exported to Lean by `tools/pflow2lean.py`, plus the theorems the kernel re-checks. Not part of the library | `lake test` |
 | `PflowLeanVerify` (in `verify/`, its own Lake package) | **the verification package: Core + Mathlib.** Core's notions restated in Mathlib's vocabulary (`Relation.ReflTransGen`, `Set`, `Set.Finite`, `Finset` sums, `Multiset`s of tokens), and the home for proofs that need Mathlib, such as reuse of libpetri or petri-nets-lean4 (`PRIOR-WORK.md`). Nothing in Core or Tense imports it | `cd verify && lake exe cache get && lake build` |
@@ -17,7 +17,7 @@ Core never imports Tense. Depending on it:
 [[require]]
 name = "PflowLean"
 git = "https://github.com/pflow-xyz/pflow-lean"
-rev = "v0.1.1"
+rev = "v0.2.0"
 ```
 
 ```lean

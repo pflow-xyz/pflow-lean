@@ -85,4 +85,28 @@ theorem wsum_eq_on_reachSet (X : FinNet Λ) (L : List X.N.P) (y : X.N.P → Int)
 
 end FinNet
 
+namespace FinANet
+
+/-- The reachable markings of a net with read arcs, inhibitors and capacities,
+as a Mathlib set. -/
+def reachSet (X : FinANet Λ) : Set X.N.Marking := {m | RReach X.N.MStep X.m0 m}
+
+theorem reachSet_eq (X : FinANet Λ) (hc : X.closed = true) :
+    X.reachSet = {m | m ∈ X.reach} :=
+  Set.ext fun m => X.reach_iff hc m
+
+/-- **The reachable state space is finite** when the exploration is closed. -/
+theorem reachSet_finite (X : FinANet Λ) (hc : X.closed = true) : X.reachSet.Finite := by
+  rw [X.reachSet_eq hc]
+  exact List.finite_toSet X.reach
+
+/-- A P-invariant's weighted sum is constant on the reachable set: read arcs,
+inhibitors and capacities only restrict enabling. -/
+theorem wsum_eq_on_reachSet (X : FinANet Λ) (L : List X.N.P) (y : X.N.P → Int)
+    (hinv : IsInvariant L (X.N.toNet X.Ts) y) :
+    ∀ m ∈ X.reachSet, X.N.wsum L y m = X.N.wsum L y X.m0 :=
+  fun _ hm => X.N.wsum_reach (fun _ _ => true) L y X.Ts X.hTs hinv hm
+
+end FinANet
+
 end Pflow
